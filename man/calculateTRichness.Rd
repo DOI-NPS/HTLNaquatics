@@ -5,7 +5,7 @@
 \title{calculateTRichness: calculates the taxa richness with the output from
 getInvtCounts function or fish data function (not yet enabled).}
 \usage{
-calculateTRichness(data, type = "invertebrate")
+calculateTRichness(data, type = "invertebrate", summarize_to = "site")
 }
 \arguments{
 \item{data}{The dataframe for calculating taxa richness.}
@@ -14,6 +14,14 @@ calculateTRichness(data, type = "invertebrate")
 \describe{
 \item{"invertebrate"}{Default. Calculates taxa richness for the invertebrate dataset}
 \item{"fish"}{Calculates taxa richness for the fish dataset (not yet enabled)}
+}}
+
+\item{summarize_to}{Mostly used for internal function calculations. Summarizes
+the data to either site level (default), riffle level, or replicate level.
+\describe{
+\item{"site"}{Default. Returns site level mean and sd taxon richness}
+\item{"riffle}{Returns riffle level mean and sd taxon richness}
+\item{"replicate}{Returns replicate level taxon richness}
 }}
 }
 \value{

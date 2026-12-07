@@ -33,7 +33,8 @@ getInvtSummaryStats <- function(data){
   shannon <- calculateShannon(data)
 
   # Taxon Richness
-  taxon_richness <- calculateTRichness(data, type = "invertebrate")
+  taxon_richness <- calculateTRichness(data, type = "invertebrate",
+                                       summarize_to = "site")
 
   # HBI
   hbi <- calculateHBI(data)
@@ -47,18 +48,6 @@ getInvtSummaryStats <- function(data){
     dplyr::left_join(hbi,
                      by = join_by(Park, LocationID, Season))
 
-  # selecting columns
-  summary_stats1 <- summary_stats |>
-    dplyr::select(Park,
-                  LocationID,
-                  Season,
-                  taxa_richness,
-                  ept_richness,
-                  ept_ratio,
-                  H,
-                  J,
-                  hbi)
-
-  return(summary_stats1)
+  return(summary_stats)
 
 }

@@ -90,7 +90,7 @@ calculateEPT <- function(data, type = 'all'){
   ept3 <- ept2 |>
     dplyr::summarise(ept_count = sum(Order %in% ept_order, na.rm = TRUE),
                      total_samp = dplyr::n(),
-                     ept_richness = dplyr::n_distinct(Order[Order %in% ept_order], na.rm = TRUE),
+                     ept_richness = dplyr::n_distinct(TaxonCode[Order %in% ept_order], na.rm = TRUE),
                      ept_ratio = ept_count / total_samp,
                      .by = all_of(cols))
 

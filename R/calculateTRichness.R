@@ -46,13 +46,13 @@ calculateTRichness <- function(data, type = "invertebrate", summarize_to = "site
   ## summarize_to
   summarize_to <- match.arg(summarize_to, c("site", "riffle", "replicate"))
 
-  if(summarize_to == "site"){
-    summarize_level <- "LocationID"
-  } else if(summarize_to == "riffle"){
-    summarize_level <- "RiffleNo"
-  } else {
-    summarize_level <- "Replicate"
-  }
+  # if(summarize_to == "site"){
+  #   summarize_level <- "LocationID"
+  # } else if(summarize_to == "riffle"){
+  #   summarize_level <- "RiffleNo"
+  # } else {
+  #   summarize_level <- "Replicate"
+  # }
 
   if(type == "invertebrate"){
 
@@ -92,12 +92,12 @@ calculateTRichness <- function(data, type = "invertebrate", summarize_to = "site
   taxa1 <- data |>
     dplyr::filter(dplyr::if_all(tidyselect::all_of(cols), ~!is.na(.)))
 
-  # Calculating Taxa Richness
+  # Calculating Taxa Richness: replicate
   taxa2 <- taxa1 |>
     dplyr::summarise(taxa_richness = dplyr::n_distinct(TaxonCode),
                      .by = tidyselect::all_of(cols))
 
-  # summarising to riffle
+  # summarizing to riffle
   taxa3 <- taxa2 |>
     dplyr::summarise(taxa_richness_mean = mean(taxa_richness, na.rm = TRUE),
                      taxa_richness_sd = sd(taxa_richness, na.rm = TRUE),
@@ -106,13 +106,21 @@ calculateTRichness <- function(data, type = "invertebrate", summarize_to = "site
                              Season,
                              RiffleNo))
 
-  # summarising to sit
-  taxa_final <- taxa3 |>
-    dplyr::summarise(taxa_richness_mean = mean(taxa_richness_mean, na.rm = TRUE),
-                     taxa_richness_sd = sd(taxa_richness_mean, na.rm = TRUE),
+  # summarizing to site
+  taxa4 <- taxa3 |>
+    dplyr::summarise(taxa_richness_sd = sd(taxa_richness_mean, na.rm = TRUE),
+                     taxa_richness_mean = mean(taxa_richness_mean, na.rm = TRUE),
                      .by = c(Park,
                              LocationID,
                              Season))
+
+  taxa_final <- if(summarize_to == "replicate") {
+    taxa2
+  } else if(summarize_to == "riffle"){
+    taxa3
+  } else if(summarize_to == "site"){
+    taxa4
+  }
 
   } else{
 

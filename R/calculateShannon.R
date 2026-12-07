@@ -91,16 +91,17 @@ calculateShannon <- function(data){
 
   # getting richness
   richness <- calculateTRichness(data,
-                                 type = "invertebrate")
+                                 type = "invertebrate",
+                                 summarize_to = "replicate")
 
   # merging richness with shannon
   shannon7 <- dplyr::left_join(shannon6,
                                richness,
-                               by = join_by(Park,
-                                            LocationID,
-                                            Season,
-                                            RiffleNo,
-                                            Replicate))
+                               by = c("Park",
+                                      "LocationID",
+                                      "Season",
+                                      "RiffleNo",
+                                      "Replicate"))
 
   # Shannon Evenness
   shannon8 <- shannon7 |>
