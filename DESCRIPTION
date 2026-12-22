@@ -12,3 +12,12 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1.0)
 Config/roxygen2/version: 8.1.0
+Collate: 
+    'calculateEPT.R'
+    'calculateHBI.R'
+    'calculateShannon.R'
+    'calculateTRichness.R'
+    'getInvtCounts.R'
+    'getInvtSummaryStats.R'
+    'importData.R'
+    'plotInvtSummaryStats.R'
