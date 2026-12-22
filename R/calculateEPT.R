@@ -1,7 +1,7 @@
 #' @title calculateEPT: calculates the EPT richness and EPT ratio with the
 #' output from getInvtCounts function.
 #'
-#' @importFrom dplyr mutate filter summarise n n_distinct
+#' @importFrom dplyr mutate filter summarise n_distinct
 #' @importFrom tidyselect all_of
 #'
 #' @description This function calculates the EPT richness and ratio from HTLN
@@ -51,7 +51,8 @@ calculateEPT <- function(data, type = 'all'){
                  "RiffleNo",
                  "Replicate",
                  "Order",
-                 "TaxonCode")
+                 "TaxonCode",
+                 "RepCount_Calc")
 
   df_cols <- colnames(data)
 
@@ -88,8 +89,8 @@ calculateEPT <- function(data, type = 'all'){
 
   # Calculating EPT
   ept3 <- ept2 |>
-    dplyr::summarise(ept_count = sum(Order %in% ept_order, na.rm = TRUE),
-                     total_samp = dplyr::n(),
+    dplyr::summarise(ept_count = sum(RepCount_Calc[Order %in% ept_order], na.rm = TRUE),
+                     total_samp = sum(RepCount_Calc),
                      ept_richness = dplyr::n_distinct(TaxonCode[Order %in% ept_order], na.rm = TRUE),
                      ept_ratio = ept_count / total_samp,
                      .by = all_of(cols))
