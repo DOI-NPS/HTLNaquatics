@@ -1,0 +1,50 @@
+---
+output: 
+  html_document: 
+    css: www/styles.css
+title: "Using HTLNaquatics R pkg."
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options(width = 10)
+```
+
+```{css echo = FALSE}
+.drop{
+  font-family: "Arial",Arial,sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  padding:0px 0px 0px 0px;
+  margin:0px 0px 0px 0px;
+}
+
+.title{
+ display:none;
+}
+```
+
+### Using the HTLNaquatics R package {.tabset .tabset-pills}
+
+#### 1. Setup {.tabset}
+##### Overview
+
+#### 2. R package setup {.tabset}
+
+#### 3. R package Intro {.tabset}
+
+##### Import functions
+
+##### Working with the Data 
+
+##### Getting Help
+
+#### 4. get Functions {.tabset}
+
+##### getInvtCounts()
+
+##### getInvtSummaryStats()
+
+#### 5. calculate Functions {.tabset} 
+
+##### 
