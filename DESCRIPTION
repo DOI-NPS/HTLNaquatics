@@ -17,6 +17,7 @@ Collate:
     'calculateHBI.R'
     'calculateShannon.R'
     'calculateTRichness.R'
+    'getHigherTaxon.R'
     'getInvtCounts.R'
     'getInvtSummaryStats.R'
     'importData.R'

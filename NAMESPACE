@@ -14,6 +14,7 @@ importFrom(DBI,
   dbListTables
 )
 importFrom(dplyr,
+  across,
   collect,
   filter,
   if_all,
@@ -21,7 +22,9 @@ importFrom(dplyr,
   left_join,
   mutate,
   n_distinct,
+  na_if,
   select,
+  setdiff,
   summarise,
   tbl
 )
@@ -30,7 +33,10 @@ importFrom(odbc,
   odbc
 )
 importFrom(tidyr,pivot_longer)
-importFrom(tidyselect,all_of)
+importFrom(tidyselect,
+  all_of,
+  where
+)
 importFrom(utils,
   setTxtProgressBar,
   txtProgressBar

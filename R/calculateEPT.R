@@ -40,9 +40,13 @@ calculateEPT <- function(data, type = 'all'){
   ## type of calculation
   type_list <- c("ratio", "richness")
 
-  if(identical(type, "all")){type <- type_list} else {type <- match.arg(type,
-                                                                        choices = type_list,
-                                                                        several.ok = TRUE)}
+  if(identical(type, "all")){
+    type <- type_list
+    } else {
+      type <- match.arg(type,
+                        choices = type_list,
+                        several.ok = TRUE)
+      }
 
   ## Checking data structure
   col_names <- c("LocationID",
@@ -64,6 +68,10 @@ calculateEPT <- function(data, type = 'all'){
                 collapse = ", "))
   }
 
+  # Higher taxon order rule
+  data1 <- getHigherTaxon(data = data)
+
+
   # Orders for EPT
   ept_order <- c("Ephemeroptera",
                  "Plecoptera",
@@ -79,7 +87,7 @@ calculateEPT <- function(data, type = 'all'){
   # Calculations
 
   ### removing NA
-  ept1 <- data |>
+  ept1 <- data1 |>
     dplyr::filter(if_all(all_of(cols), ~!is.na(.)))
 
   ### filtering order and family for calculations

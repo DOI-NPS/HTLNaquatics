@@ -58,8 +58,11 @@ calculateShannon <- function(data){
             "RiffleNo",
             "Replicate")
 
+  # Higher taxon order rule
+  data1 <- getHigherTaxon(data = data)
+
   ### removing NA
-  shannon1 <- data |>
+  shannon1 <- data1 |>
     dplyr::filter(if_all(all_of(cols), ~!is.na(.)))
 
   # getting total number of individuals counted

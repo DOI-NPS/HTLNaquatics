@@ -88,8 +88,11 @@ calculateTRichness <- function(data, type = "invertebrate", summarize_to = "site
             "RiffleNo",
             "Replicate")
 
+  # Higher taxon order rule
+  data1 <- getHigherTaxon(data = data)
+
   ## removing NA
-  taxa1 <- data |>
+  taxa1 <- data1 |>
     dplyr::filter(dplyr::if_all(tidyselect::all_of(cols), ~!is.na(.)))
 
   # Calculating Taxa Richness: replicate
