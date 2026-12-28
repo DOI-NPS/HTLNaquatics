@@ -13,6 +13,8 @@ plotInvertSummaryStats(
 )
 }
 \arguments{
+\item{data}{The dataset for plotting.}
+
 \item{park}{Filter on park code. Can select more than one. Valid inputs:
 \itemize{
 \item{"all":}{Includes all parks in the network}
