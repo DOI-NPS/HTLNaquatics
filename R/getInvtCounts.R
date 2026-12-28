@@ -1,6 +1,7 @@
 #' @title getInvtCounts: get count data from views with filtering options.
 #'
-#' @importFrom dplyr mutate filter left_join select join_by
+#' @importFrom dplyr mutate filter left_join select join_by across na_if
+#' @importFrom tidyselect where
 #'
 #' @description This function gets the count data from the views downloaded
 #' with importData.
@@ -191,5 +192,69 @@ getInvtCounts <- function(park = 'all', years = 2005:format(Sys.Date(), "%Y"), t
   invt_count8 <- invt_count7 |>
     dplyr::mutate(TVxcount = RepCount_Calc * ToleranceValue)
 
-  return(invt_count8)
+  # Cleaning up weird names
+  invt_count8$Order[invt_count8$Order %in% c("\"Copepoda\"",
+                                             "Copepoda")] <- "Copepoda"
+
+  invt_count8$Order[invt_count8$Order %in% c("\"Hirudinida\"",
+                                             "Hirudinida")] <- "Hirudinida"
+
+  invt_count8$Order[invt_count8$Order %in% c("\"Oligocheata\"",
+                                             "Oligocheata")] <- "Oligocheata"
+
+  invt_count8$Family[invt_count8$Family %in% c("\"Brachycera\"",
+                                               "Brachycera")] <- "Brachycera"
+
+  invt_count8$Family[invt_count8$Family %in% c("\"Cladocera\"",
+                                               "Cladocera")] <- "Cladocera"
+
+  invt_count8$Family[invt_count8$Family %in% c("\"Hydrachnidiae\"",
+                                               "Hydrachnidiae")] <- "Hydrachnidiae"
+
+  invt_count8$Family[invt_count8$Family %in% c("\"Oribatida\"",
+                                               "Oribatida")] <- "Oribatida"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("\"Agabini\"",
+                                             "Agabini")] <- "Agabini"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("\"Genus A\"",
+                                             "Genus A")] <- "Genus A"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("\"Hydroporina\"",
+                                             "Hydroporina")] <- "Hydroporina"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("\"Pericomaini\"",
+                                             "Pericomaini")] <- "Pericomaini"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("\"Psychodini\"",
+                                             "Psychodini")] <- "Psychodini"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("(Stygobromus/Bactrurus)",
+                                             "Stygobromus/Bactrurus")] <- "Stygobromus/Bactrurus"
+
+  invt_count8$Genus[invt_count8$Genus %in% c("Chelifera (Metachela)",
+                                             "Chelifera/Metachela")] <- "Chelifera/Metachela"
+
+  invt_count8$HRDcomments[invt_count8$HRDcomments == "new tv is null"] <- "new tv = NULL"
+
+  invt_count8$HRDcomments <- gsub("new TV", "new tv", invt_count8$HRDcomments)
+
+
+  # standardizing functional feeding group
+  group_order <- c("C", "F", "He", "Pa", "Pr", "Sc", "Sh")
+
+  invt_count8$FunctionalFeedingGroup <- sapply(strsplit(gsub("\\bSC\\b",
+                                                        "Sc",
+                                                        invt_count8$FunctionalFeedingGroup),
+                                               "\\s*,\\s*"),
+                                               function(x){
+                                                 paste(group_order[group_order %in% x],
+                                                       collapse = ", ")
+                                               })
+
+  # Adding NA values in
+  invt_count9 <- invt_count8 |>
+    dplyr::mutate(across(where(is.character), ~ na_if(.x, "")))
+
+  return(invt_count9)
 }
