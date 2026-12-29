@@ -29,6 +29,8 @@ getHigherTaxon <- function(data){
   col_names <- c("LocationID",
                  "Park",
                  "Season",
+                 "RiffleNo",
+                 "Replicate",
                  "Order",
                  "Family",
                  "Genus",
@@ -52,13 +54,13 @@ getHigherTaxon <- function(data){
 
   # genus check
   data1 <- data |>
-    dplyr::filter(!(n() > 1 & is.na(Genus)),
+    dplyr::filter(!(n() > 1 & is.na(Genus) & any(!is.na(Genus))),
                   .by = all_of(c(cols,
                                  "Family")))
 
   # family check
   data2 <- data1 |>
-    dplyr::filter(!(n() > 1 & is.na(Family)),
+    dplyr::filter(!(n() > 1 & is.na(Family) & any(!is.na(Family))),
                   .by = all_of(c(cols,
                                  "Order")))
 
