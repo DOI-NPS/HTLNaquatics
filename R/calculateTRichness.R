@@ -93,7 +93,10 @@ calculateTRichness <- function(data, type = "invertebrate", summarize_to = "site
 
   ## removing NA
   taxa1 <- data1 |>
-    dplyr::filter(dplyr::if_all(tidyselect::all_of(cols), ~!is.na(.)))
+    dplyr::filter(dplyr::if_all(tidyselect::all_of(cols), ~!is.na(.)),
+                  !is.na(TaxonCode),
+                  !is.na(RepCount_Calc),
+                  RepCount_Calc > 0)
 
   # Calculating Taxa Richness: replicate
   taxa2 <- taxa1 |>
