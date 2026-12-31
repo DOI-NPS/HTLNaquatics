@@ -58,7 +58,7 @@ calculateHBI <- function(data){
 
   ## removing NA
   hbi1 <- data |>
-    dplyr::filter(if_all(all_of(cols), ~!is.na(.)))
+    dplyr::filter(if_all(all_of(c(cols, "ToleranceValue")), ~!is.na(.)))
 
   # calculating sums
   hbi2 <- hbi1 |>
