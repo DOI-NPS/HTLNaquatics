@@ -4,7 +4,7 @@
 #'
 #' @import ggplot2
 #' @importFrom tidyr pivot_longer
-#' @importFrom dplyr mutate
+#' @importFrom dplyr mutate n_distinct
 #'
 #' @description This function produces a 3x3 faceted plot for the six metrics for
 #' the invertebrate summary stats filtered on park, site, season.
@@ -110,6 +110,13 @@ plotInvertSummaryStats <- function(data, park = "all", site = "all",
   sum_stats1 <- sum_stats[sum_stats$Park %in% park,]
 
   ## plot name
+  ## site handling
+  site_list <- sort(unique(sum_stats1$LocationID))
+
+  if(identical(site, "all")){site <- site_list} else {site <- match.arg(site,
+                                                                        choices = site_list,
+                                                                        several.ok = TRUE)}
+
   sum_stats2 <- sum_stats1[sum_stats1$LocationID %in% site,]
 
   ## season
@@ -142,27 +149,26 @@ plotInvertSummaryStats <- function(data, park = "all", site = "all",
   # Create plot ----
   plot <- ggplot(data = sum_stats_long,
                  aes(x = Season,
-                     y = mean)) +
+                     y = mean,
+                     color = if(dplyr::n_distinct(LocationID) > 1) LocationID)) +
     geom_point() +
     geom_line() +
     labs(x = x_lab,
          y = y_lab,
+         color = "Site",
          alt = paste("The EPT ratio and richness, shannon diversity and evenness, HBI, and taxa richness for ",
                      site)) +
     facet_wrap(~param,
                scales = facet_scales,
                labeller = as_labeller(c("ept_ratio" = "EPT Ratio",
                                         "ept_richness" = "EPT Richness",
-                                        "H" = "Sahnnon Diversity",
+                                        "H" = "Shannon Diversity",
                                         "hbi" = "HBI",
                                         "J" = "Shannon Evenness",
                                         "taxa_richness" = "Taxa Richness"))) +
     geom_errorbar(aes(ymin = mean - sd,
                       ymax = mean + sd)) +
-    theme(legend.position = legend_position) +
     theme_bw()
 
-  #return(#suppressWarnings(
   plot
-  # )#)
 }
