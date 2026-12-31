@@ -68,10 +68,6 @@ calculateEPT <- function(data, type = 'all'){
                 collapse = ", "))
   }
 
-  # Higher taxon order rule
-  data1 <- getHigherTaxon(data = data)
-
-
   # Orders for EPT
   ept_order <- c("Ephemeroptera",
                  "Plecoptera",
@@ -84,24 +80,44 @@ calculateEPT <- function(data, type = 'all'){
             "RiffleNo",
             "Replicate")
 
-  # Calculations
+  # removing NA
+  ept1 <- data |>
+    dplyr::filter(dplyr::if_all(tidyselect::all_of(cols), ~!is.na(.)))
 
-  ### removing NA
-  ept1 <- data1 |>
-    dplyr::filter(if_all(all_of(cols), ~!is.na(.)))
-
-  ### filtering order and family for calculations
+  # filtering order and family for calculations
   ept2 <- ept1 |>
     dplyr::filter(Order %in% ept_order |
                     TaxonCode == "CHIR") # for Chironomidae
 
+  # Calculations ----
+
+  ## EPT Ratio (no getHigherTaxon) ----
+
   # Calculating EPT
-  ept3 <- ept2 |>
+  ept_ratio <- ept2 |>
     dplyr::summarise(ept_count = sum(RepCount_Calc[Order %in% ept_order], na.rm = TRUE),
                      total_samp = sum(RepCount_Calc),
-                     ept_richness = dplyr::n_distinct(TaxonCode[Order %in% ept_order], na.rm = TRUE),
                      ept_ratio = ept_count / total_samp,
-                     .by = all_of(cols))
+                     .by = tidyselect::all_of(cols))
+
+  ## EPT Richness (getHigherTaxon) ----
+
+  # Higher taxon order rule
+  ept_rich1 <- getHigherTaxon(data = ept2)
+
+  # Calculating EPT
+  ept_rich <- ept_rich1 |>
+    dplyr::summarise(ept_richness = dplyr::n_distinct(TaxonCode[Order %in% ept_order], na.rm = TRUE),
+                     .by = tidyselect::all_of(cols))
+
+  ## Merging and Averaging ----
+  ept3 <- left_join(ept_ratio,
+                    ept_rich,
+                    by = join_by(LocationID,
+                                 Park,
+                                 Season,
+                                 RiffleNo,
+                                 Replicate))
 
   # Averaging to riffle
   ept4 <- ept3 |>
@@ -117,7 +133,7 @@ calculateEPT <- function(data, type = 'all'){
     dplyr::summarise(ept_richness_mean = mean(ept_richness, na.rm = TRUE),
                      ept_richness_sd = sd(ept_richness, na.rm = TRUE),
                      ept_ratio_mean = mean(ept_ratio, na.rm = TRUE),
-                     ept_ratio_sd = mean(ept_ratio, na.rm = TRUE),
+                     ept_ratio_sd = sd(ept_ratio, na.rm = TRUE),
                      .by = c(Park,
                              LocationID,
                              Season))

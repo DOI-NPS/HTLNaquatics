@@ -1,6 +1,6 @@
 #' @title getHigherTaxon: applies the higher taxon rule to the output from getInvtCounts function.
 #'
-#' @importFrom dplyr setdiff filter
+#' @importFrom dplyr setdiff filter n
 #' @importFrom tidyselect all_of
 #'
 #' @description This function applies the higher taxon rule to the output of getInvtCounts. That is, it checks for missing data in either genus or family for samples that were not able to be identified fully.
@@ -54,15 +54,15 @@ getHigherTaxon <- function(data){
 
   # genus check
   data1 <- data |>
-    dplyr::filter(!(n() > 1 & is.na(Genus) & any(!is.na(Genus))),
-                  .by = all_of(c(cols,
-                                 "Family")))
+    dplyr::filter(!(dplyr::n() > 1 & is.na(Genus) & any(!is.na(Genus))),
+                  .by = dplyr::all_of(c(cols,
+                                        "Family")))
 
   # family check
   data2 <- data1 |>
-    dplyr::filter(!(n() > 1 & is.na(Family) & any(!is.na(Family))),
-                  .by = all_of(c(cols,
-                                 "Order")))
+    dplyr::filter(!(dplyr::n() > 1 & is.na(Family) & any(!is.na(Family))),
+                  .by = dplyr::all_of(c(cols,
+                                        "Order")))
 
   return(data2)
 
