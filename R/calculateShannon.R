@@ -46,7 +46,7 @@ calculateShannon <- function(data){
   missing_cols <- setdiff(col_names, df_cols)
 
   if(length(missing_cols) > 0) {
-    stop("Missing the following columns for EPT calculations: ",
+    stop("Missing the following columns for Shannon calculations: ",
          paste0(missing_cols,
                 collapse = ", "))
   }
@@ -61,9 +61,12 @@ calculateShannon <- function(data){
   # Higher taxon order rule
   data1 <- getHigherTaxon(data = data)
 
-  ### removing NA
+  ### removing NA and counts = 0
   shannon1 <- data1 |>
-    dplyr::filter(if_all(all_of(cols), ~!is.na(.)))
+    dplyr::filter(dplyr::if_all(dplyr::all_of(cols), ~!is.na(.)),
+                  !is.na(TaxonCode),
+                  !is.na(RepCount_Calc),
+                  RepCount_Calc > 0)
 
   # getting total number of individuals counted
   shannon2 <- shannon1 |>
@@ -84,7 +87,8 @@ calculateShannon <- function(data){
 
   # Shannon Diversity Index
   shannon6 <- shannon5 |>
-    dplyr::summarise(H = sum(-prop_log),
+    dplyr::summarise(H = sum(-prop_log, na.rm = TRUE),
+                     taxa_richness = dplyr::n_distinct(TaxonCode),
                      .by = c(Park,
                              LocationID,
                              Season,
@@ -92,26 +96,14 @@ calculateShannon <- function(data){
                              Replicate,
                              total_count))
 
-  # getting richness
-  richness <- calculateTRichness(data,
-                                 type = "invertebrate",
-                                 summarize_to = "replicate")
-
-  # merging richness with shannon
-  shannon7 <- dplyr::left_join(shannon6,
-                               richness,
-                               by = c("Park",
-                                      "LocationID",
-                                      "Season",
-                                      "RiffleNo",
-                                      "Replicate"))
-
   # Shannon Evenness
-  shannon8 <- shannon7 |>
-    dplyr::mutate(J = H / log(taxa_richness)) # this should be richness?
+  shannon7 <- shannon6 |>
+    dplyr::mutate(J = dplyr::if_else(taxa_richness >1,
+                                     H / log(taxa_richness),
+                                     NA_real_)) # this should be richness?
 
-  # summarising to riffle
-  shannon9 <- shannon8 |>
+  # summarizing to riffle
+  shannon8 <- shannon7 |>
     dplyr::summarise(H = mean(H, na.rm = TRUE),
                      J = mean(J, na.rm = TRUE),
                      .by = c(Park,
@@ -120,7 +112,7 @@ calculateShannon <- function(data){
                              RiffleNo))
 
   # summarising to site level
-  shannon10 <- shannon9 |>
+  shannon9 <- shannon8 |>
     dplyr::summarise(H_mean = mean(H, na.rm = TRUE),
                      H_sd = sd(H, na.rm = TRUE),
                      J_mean = mean(J, na.rm = TRUE),
@@ -129,6 +121,6 @@ calculateShannon <- function(data){
                              LocationID,
                              Season))
 
-  return(shannon10)
+  return(shannon9)
 
 }
